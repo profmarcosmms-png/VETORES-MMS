@@ -460,9 +460,164 @@
             font-size: 0.85rem;
             border-top: 1px solid var(--border-color);
         }
+
+        /* ===== TELA DE SENHA ===== */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: linear-gradient(135deg, #0369a1, #0284c7 55%, #0ea5e9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #lockScreen.escondido {
+            display: none;
+        }
+
+        .lock-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 36px 32px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 45px -10px rgba(3, 41, 61, 0.45);
+            text-align: center;
+        }
+
+        .lock-card .lock-icon {
+            font-size: 2.6rem;
+            margin-bottom: 6px;
+        }
+
+        .lock-card h2 {
+            margin: 0 0 6px 0;
+            color: var(--header-text);
+            font-size: 1.25rem;
+        }
+
+        .lock-card p {
+            margin: 0 0 20px 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .lock-card input[type="password"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            text-align: center;
+            letter-spacing: 2px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .lock-card input[type="password"]:focus {
+            border-color: var(--accent-color);
+        }
+
+        .lock-card button {
+            width: 100%;
+            margin-top: 14px;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .lock-card button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .lock-card button.lock-cancelar {
+            background-color: transparent;
+            color: #64748b;
+            margin-top: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 6px;
+        }
+
+        .lock-card button.lock-cancelar:hover {
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        .lock-erro {
+            display: none;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .lock-erro.mostrar {
+            display: block;
+        }
+
+        /* ===== BOTÃO DE TELA CHEIA ===== */
+        #btnTelaCheia {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 500;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 6px 16px -4px rgba(3, 105, 161, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        #btnTelaCheia:hover {
+            background-color: var(--accent-hover);
+            transform: scale(1.06);
+        }
+
+        @media print {
+            #lockScreen, #btnTelaCheia {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
+
+<!-- ===== MODAL DE SENHA (SÓ PARA VER RESOLUÇÕES) ===== -->
+<div id="lockScreen" class="escondido">
+    <div class="lock-card">
+        <div class="lock-icon">🔒</div>
+        <h2>Resolução Protegida</h2>
+        <p>Digite a senha para ver a resolução comentada.</p>
+        <input type="password" id="lockSenha" placeholder="Senha" autocomplete="off" inputmode="text">
+        <button onclick="verificarSenha()">Ver resolução</button>
+        <button type="button" class="lock-cancelar" onclick="fecharModalSenha()">Cancelar</button>
+        <div class="lock-erro" id="lockErro">Senha incorreta. Tente novamente.</div>
+    </div>
+</div>
+
+<!-- ===== BOTÃO FLUTUANTE DE TELA CHEIA ===== -->
+<button id="btnTelaCheia" class="no-print" onclick="alternarTelaCheia()" title="Alternar tela cheia">⛶</button>
 
 <div class="container">
     <div class="no-print">
@@ -693,7 +848,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 1: Suporte Triaxial de Tubulação ($\mathbb{R}^3$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol5')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol5', true)">VR</button>
         </div>
         <div>
             Devido à expansão térmica de um tubo, o suporte sofre a ação de uma força $\vec{F} = (300\hat{i} - 400\hat{j} + 1200\hat{k})\text{ N}$. Determine o módulo total dessa força e o cosseno diretor em relação ao eixo $z$ ($\cos\gamma$).
@@ -712,7 +867,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 2: Equilíbrio de Forças em Tubulação ($\mathbb{R}^2$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol6')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol6', true)">VR</button>
         </div>
         <div>
             Um fluido viscoso passa por uma curva de tubulação aplicando a força $\vec{F}_1 = (500\hat{i} + 500\hat{j})\text{ N}$. Um suporte ajustável aplica a força $\vec{F}_2 = (-200\hat{i} - 100\hat{j})\text{ N}$. Qual deve ser a força de reação $\vec{R}$ no ponto de fixação para garantir o equilíbrio estático ($\vec{F}_1 + \vec{F}_2 + \vec{R} = \vec{0}$)?
@@ -731,7 +886,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 3: Força Resultante em Misturador ($\mathbb{R}^3$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol7')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol7', true)">VR</button>
         </div>
         <div>
             Durante o processo de mistura, as pás do agitador recebem a força de atrito $\vec{F}_A = (-120\hat{i} + 80\hat{j})\text{ N}$, a força do fluxo ascendente $\vec{F}_B = (40\hat{i} - 30\hat{j} + 200\hat{k})\text{ N}$ e a força peso própria $\vec{P} = -150\hat{k}\text{ N}$. Determine a força resultante total na haste.
@@ -748,7 +903,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 4: Trabalho de Êmbolo de Bomba ($\mathbb{R}^2$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol8')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol8', true)">VR</button>
         </div>
         <div>
             Um pistão aplica a força constante $\vec{F} = (2\hat{i} + 1{,}5\hat{j})\text{ kN}$ deslocando o fluido ao longo do vetor $\vec{d} = (4\hat{i} + 3\hat{j})\text{ m}$. Calcule o trabalho $W$ realizado.
@@ -764,7 +919,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 5: Torque em Eixo de Motor de Misturador ($\mathbb{R}^3$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol9')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol9', true)">VR</button>
         </div>
         <div>
             A força applied em uma engrenagem acoplada ao eixo de um misturador é $\vec{F} = (0\hat{i} + 500\hat{j} - 100\hat{k})\text{ N}$ na posição $\vec{r} = (0{,}2\hat{i} + 0\hat{j} + 0\hat{k})\text{ m}$. Encontre o vetor torque $\vec{\tau}$ no eixo.
@@ -781,7 +936,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 6: Torque Perpendicular em Válvula ($\mathbb{R}^2$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol10')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol10', true)">VR</button>
         </div>
         <div>
             Um volante de válvula possui raio de $0{,}25\text{ m}$. Para abrir a válvula, exige-se um torque de módulo $50\text{ N}\cdot\text{m}$. Sabendo que a força é aplicada perpendicularmente ao raio, qual deve ser o módulo da força mínima?
@@ -797,7 +952,7 @@
     <div class="exercise-card">
         <div class="exercise-header">
             <span class="exercise-title">Atividade 7: Trabalho Realizado por Correia Transportadora ($\mathbb{R}^2$) <span class="badge badge-proposed">Proposto</span></span>
-            <button class="btn-vr" onclick="toggleSolution('sol11')">VR</button>
+            <button class="btn-vr" onclick="toggleSolution('sol11', true)">VR</button>
         </div>
         <div>
             Uma correia transportadora aplica sobre um componente uma força de módulo $250\text{ N}$, formando um ângulo de $60^\circ$ com a direção do deslocamento. Sabendo que o componente é deslocado $4\text{ m}$ ao longo da correia, calcule o trabalho realizado pela força usando $W = \|\vec{F}\| \|\vec{d}\| \cos\theta$.
@@ -916,13 +1071,35 @@
 </div>
 
 <script>
-    function toggleSolution(id) {
+    /* ===== CONTROLE DE EXIBIÇÃO DAS RESOLUÇÕES (PROTEGIDAS POR SENHA) ===== */
+    var SENHA_CORRETA = "2016@";
+    var CHAVE_SESSAO = "listaVetores_resolucaoLiberada";
+    var idSolucaoPendente = null; // guarda qual resolução o aluno/professor está tentando abrir
+
+    function toggleSolution(id, protegido) {
         var sol = document.getElementById(id);
+
+        // Se a resolução já está visível, apenas fecha (não exige senha para fechar)
         if (sol.style.display === "block") {
             sol.style.display = "none";
-        } else {
-            sol.style.display = "block";
+            return;
         }
+
+        // Exercícios já resolvidos (protegido = false/ausente) abrem direto, sem senha
+        if (!protegido) {
+            sol.style.display = "block";
+            return;
+        }
+
+        // Atividades propostas (protegido = true): se o acesso já foi liberado nesta sessão, mostra direto
+        if (sessionStorage.getItem(CHAVE_SESSAO) === "1") {
+            sol.style.display = "block";
+            return;
+        }
+
+        // Caso contrário, abre o modal de senha e guarda qual resolução liberar depois
+        idSolucaoPendente = id;
+        abrirModalSenha();
     }
 
     function toggleExplain(btn, id) {
@@ -935,6 +1112,78 @@
             btn.innerHTML = '<span class="seta">▶</span> Ver explicação';
         }
     }
+
+    /* ===== CONTROLE DO MODAL DE SENHA ===== */
+    function abrirModalSenha() {
+        var modal = document.getElementById('lockScreen');
+        var campo = document.getElementById('lockSenha');
+        var erro = document.getElementById('lockErro');
+        erro.classList.remove('mostrar');
+        campo.value = "";
+        modal.classList.remove('escondido');
+        campo.focus();
+    }
+
+    function fecharModalSenha() {
+        document.getElementById('lockScreen').classList.add('escondido');
+        idSolucaoPendente = null;
+    }
+
+    function verificarSenha() {
+        var campo = document.getElementById('lockSenha');
+        var erro = document.getElementById('lockErro');
+        if (campo.value === SENHA_CORRETA) {
+            sessionStorage.setItem(CHAVE_SESSAO, "1");
+            document.getElementById('lockScreen').classList.add('escondido');
+            erro.classList.remove('mostrar');
+
+            // Libera a resolução que estava pendente
+            if (idSolucaoPendente) {
+                var sol = document.getElementById(idSolucaoPendente);
+                if (sol) { sol.style.display = "block"; }
+                idSolucaoPendente = null;
+            }
+        } else {
+            erro.classList.add('mostrar');
+            campo.value = "";
+            campo.focus();
+        }
+    }
+
+    // Permite pressionar Enter no campo de senha e Esc para cancelar
+    document.addEventListener('DOMContentLoaded', function () {
+        var campo = document.getElementById('lockSenha');
+        campo.addEventListener('keyup', function (e) {
+            if (e.key === "Enter") {
+                verificarSenha();
+            } else if (e.key === "Escape") {
+                fecharModalSenha();
+            }
+        });
+    });
+
+    /* ===== CONTROLE DE TELA CHEIA ===== */
+    function alternarTelaCheia() {
+        var btn = document.getElementById('btnTelaCheia');
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().then(function () {
+                btn.textContent = "🗗";
+                btn.title = "Sair da tela cheia";
+            }).catch(function (err) {
+                alert("Não foi possível ativar a tela cheia: " + err.message);
+            });
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    document.addEventListener('fullscreenchange', function () {
+        var btn = document.getElementById('btnTelaCheia');
+        if (!document.fullscreenElement) {
+            btn.textContent = "⛶";
+            btn.title = "Alternar tela cheia";
+        }
+    });
 </script>
 
 </body>
